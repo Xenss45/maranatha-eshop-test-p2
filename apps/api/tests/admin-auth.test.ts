@@ -1,6 +1,10 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
-import { setupTestDb, getTestPool, teardownTestDb } from "./setup";
-import { buildApp } from "../src/app";
+import {
+  buildTestApp as buildApp,
+  setupTestDb,
+  getTestPool,
+  teardownTestDb,
+} from "./setup";
 import { adminToken, ADMIN_COOKIE } from "../src/lib/auth";
 import type { Env } from "../src/env";
 

@@ -15,3 +15,7 @@ export async function runMigrations() {
     await pool.end();
   }
 }
+
+if (import.meta.main) {
+  await runMigrations();
+}

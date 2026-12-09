@@ -19,7 +19,7 @@ export default defineConfig({
     video: "retain-on-failure",
   },
   webServer: {
-    command: "bun --env-file=.env run dev",
+    command: "bun run dev",
     cwd: repoRoot,
     url: "http://localhost:5173",
     reuseExistingServer: !process.env.CI,

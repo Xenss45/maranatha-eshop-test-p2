@@ -66,7 +66,15 @@ Pemeriksaan web yang tersedia:
 bun run --filter web check
 ```
 
-E2E memakai browser Chromium dan membutuhkan MySQL pengembangan di port `3306`, database yang sudah dimigrasikan dan di-seed, serta konfigurasi aplikasi di `.env`. Konfigurasi Playwright menjalankan `bun run dev` dari root dan menunggu web di port `5173`; API harus tersedia di port `8787` agar halaman SSR dan alur checkout berfungsi. Untuk menyiapkan DB, jalankan MySQL lalu migrasikan dan seed menggunakan instruksi aplikasi di root README.
+E2E memakai browser Chromium dan membutuhkan MySQL pengembangan di port `3306`, database yang sudah dimigrasikan dan di-seed, serta konfigurasi aplikasi di `.env`. Konfigurasi Playwright menjalankan `bun run dev` dari root dan menunggu web di port `5173`; API harus tersedia di port `8787` agar halaman SSR dan alur checkout berfungsi. Di PowerShell, siapkan database dengan:
+
+```powershell
+docker compose up -d mysql
+$env:DATABASE_URL = "mysql://root:root@localhost:3306/maranatha"
+Set-Location apps/api
+bun run src/db/migrate.ts
+bun run src/seed.ts
+```
 
 ```powershell
 Set-Location apps/web
@@ -160,7 +168,7 @@ Route mengembalikan objek error dengan bentuk `{ "error": "KODE" }`. Assert kode
 
 Migrator menggunakan `migrationsFolder: "./drizzle"` relatif terhadap current working directory. Jalankan test dari `apps/api`, bukan root repository.
 
-Catatan kondisi kode saat ini: `apps/api/src/db/migrate.ts` mengekspor `runMigrations()`, sedangkan test memanggil fungsi tersebut dari `tests/setup.ts`. File migrasi itu sendiri belum memanggil fungsi saat dijalankan langsung; jangan mengandalkan perintah `db:migrate` sebagai bukti migrasi sudah berjalan tanpa memeriksa hasilnya.
+Di CI/Linux, `bun run db:migrate` dari root menjalankan migrasi sebelum seed. Pada PowerShell, gunakan perintah langsung dari `apps/api` pada bagian E2E karena script package memakai ekspansi variabel POSIX. Test juga menjalankan migrasi melalui `tests/setup.ts`.
 
 ### Port `3308` sudah digunakan
 
@@ -172,6 +180,10 @@ Periksa container dan aplikasi lain yang memakai port tersebut. Jika port mappin
 - Hindari urutan test yang saling bergantung.
 - Gunakan nilai unik untuk email/kode yang memiliki constraint unik.
 - Pastikan semua perubahan data dibatasi pada database tes.
+
+## CI
+
+GitHub Actions menjalankan workflow `.github/workflows/ci.yml` pada push ke `main` dan setiap pull request. Job API menyiapkan MySQL tes, menjalankan typecheck API, `svelte-check`, dan seluruh test API. Job E2E menyiapkan MySQL terpisah, migrasi dan seed database, lalu menjalankan Playwright Chromium. Jika job E2E gagal, screenshot, video, dan trace Playwright diunggah sebagai artifact.
 
 ## Referensi
 

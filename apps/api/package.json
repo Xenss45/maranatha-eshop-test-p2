@@ -6,6 +6,7 @@
     "dev": "bun run --watch src/index.ts",
     "build": "bun build src/index.ts --outdir dist --target bun",
     "start": "bun run src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "bun test tests",
     "db:migrate": "DATABASE_URL=${DATABASE_URL:-mysql://root:root@localhost:3306/maranatha} bun run src/db/migrate.ts",
     "db:seed": "DATABASE_URL=${DATABASE_URL:-mysql://root:root@localhost:3306/maranatha} bun run src/seed.ts"

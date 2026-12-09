@@ -1,6 +1,11 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
-import { setupTestDb, getTestPool, teardownTestDb } from "./setup";
-import { buildApp } from "../src/app";
+import {
+  buildTestApp as buildApp,
+  setupTestDb,
+  getTestPool,
+  teardownTestDb,
+  type TestRow,
+} from "./setup";
 import { adminToken, ADMIN_COOKIE } from "../src/lib/auth";
 import type { Env } from "../src/env";
 
@@ -31,7 +36,7 @@ const env: Env = {
 
 const cookie = `${ADMIN_COOKIE}=${adminToken(env.adminSessionSecret)}`;
 
-type ProductRow = { id: number; stock: number };
+type ProductRow = TestRow<{ id: number; stock: number }>;
 
 async function insertOrder(productId: number, qty: number, productName: string, unitPrice: number): Promise<number> {
   const subtotal = unitPrice * qty;
@@ -79,7 +84,7 @@ describe("POST /api/admin/orders/:id/approve", () => {
     const body = (await res.json()) as { status: string };
     expect(body.status).toBe("paid");
 
-    const [[order]] = await pool.query<[{ status: string; paid_at: Date | null }[]]>(
+    const [[order]] = await pool.query<TestRow<{ status: string; paid_at: Date | null }>[]>(
       "SELECT status, paid_at FROM orders WHERE id = ?",
       [orderId]
     );
@@ -97,7 +102,7 @@ describe("POST /api/admin/orders/:id/approve", () => {
     expect(detailBody.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T.*Z$/);
     expect(detailBody.paidAt).toMatch(/^\d{4}-\d{2}-\d{2}T.*Z$/);
 
-    const [[after]] = await pool.query<[{ stock: number }[]]>(
+    const [[after]] = await pool.query<TestRow<{ stock: number }>[]>(
       "SELECT stock FROM products WHERE id = ?",
       [p.id]
     );
@@ -113,7 +118,7 @@ describe("POST /api/admin/orders/:id/approve", () => {
       method: "POST",
       headers: { cookie },
     });
-    const [[before]] = await pool.query<[{ stock: number }[]]>(
+    const [[before]] = await pool.query<TestRow<{ stock: number }>[]>(
       "SELECT stock FROM products WHERE id = ?",
       [p.id]
     );
@@ -126,7 +131,7 @@ describe("POST /api/admin/orders/:id/approve", () => {
     const body = (await res2.json()) as { error: string };
     expect(body.error).toBe("INVALID_STATE");
 
-    const [[after]] = await pool.query<[{ stock: number }[]]>(
+    const [[after]] = await pool.query<TestRow<{ stock: number }>[]>(
       "SELECT stock FROM products WHERE id = ?",
       [p.id]
     );
@@ -147,7 +152,7 @@ describe("POST /api/admin/orders/:id/approve", () => {
     const body = (await res.json()) as { error: string };
     expect(body.error).toBe("OUT_OF_STOCK");
 
-    const [[order]] = await pool.query<[{ status: string }[]]>(
+    const [[order]] = await pool.query<TestRow<{ status: string }>[]>(
       "SELECT status FROM orders WHERE id = ?",
       [orderId]
     );
