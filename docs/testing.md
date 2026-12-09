@@ -20,15 +20,11 @@ Dokumen ini mencatat cara menjalankan test yang benar-benar tersedia saat ini da
 | `apps/api/tests/orders.test.ts` | Pembuatan/lookup, relasi anggota/guest, retry kode, batas qty, validasi, total, stok, dan tanggal ISO | Integration | MySQL tes |
 | `apps/api/tests/products.test.ts` | Daftar/detail produk dan health endpoint | Integration | MySQL tes |
 | `apps/api/tests/setup.ts` | Setup DB, fixture seed, reset data, dan teardown | Helper, bukan file test | MySQL tes |
+| `apps/web/e2e/storefront.spec.ts` | SSR produk, cart/localStorage, checkout transfer, approve admin, dan autentikasi anggota | E2E | MySQL pengembangan, API, web, data seed, Chromium |
 
 Saat ini ada 6 unit test di `apps/api/tests/unit/` dan 7 file integration test di `apps/api/tests/`. `TASK_FOR_YOU.md` menyebut 8 file/~42 test integration, sehingga jumlah dalam tugas tersebut mungkin belum sinkron dengan isi repository.
 
-Belum tersedia:
-
-- Test browser/component/E2E di `apps/web/`.
-- Workflow CI GitHub Actions.
-
-Ketiganya adalah pekerjaan lanjutan yang dijelaskan di `TASK_FOR_YOU.md`; jangan menganggapnya sudah berjalan sebelum file dan dependensinya ditambahkan.
+Workflow CI GitHub Actions belum tersedia; lihat tugas 2 di `TASK_FOR_YOU.md`.
 
 ## Prasyarat dan Cara Menjalankan
 
@@ -70,16 +66,16 @@ Pemeriksaan web yang tersedia:
 bun run --filter web check
 ```
 
-Setelah Playwright ditambahkan pada tugas E2E, pola perintah yang direncanakan:
+E2E memakai browser Chromium dan membutuhkan MySQL pengembangan di port `3306`, database yang sudah dimigrasikan dan di-seed, serta konfigurasi aplikasi di `.env`. Konfigurasi Playwright menjalankan `bun run dev` dari root dan menunggu web di port `5173`; API harus tersedia di port `8787` agar halaman SSR dan alur checkout berfungsi. Untuk menyiapkan DB, jalankan MySQL lalu migrasikan dan seed menggunakan instruksi aplikasi di root README.
 
 ```powershell
 Set-Location apps/web
-bunx playwright install
+bunx playwright install chromium
 bunx playwright test
 bunx playwright test e2e/nama-file.spec.ts
 ```
 
-Perintah Playwright di atas belum bisa digunakan pada kondisi repository saat ini karena dependensi, konfigurasi, dan file E2E belum tersedia.
+Playwright menyimpan trace dan screenshot saat test gagal. Pastikan API dan web yang sudah berjalan tidak sedang memakai port `8787`/`5173` saat konfigurasi mencoba menyalakan server baru.
 
 ## Database dan Environment Test
 
@@ -122,7 +118,7 @@ Konvensi yang direncanakan:
 - Integration: `apps/api/tests/*.test.ts`; memakai setup MySQL dan `app.request`.
 - E2E browser: `apps/web/e2e/*.spec.ts`; interaksi dari sudut pandang pengguna dengan Playwright.
 
-Contoh pola E2E yang akan dipakai setelah tugas 1c menambahkan Playwright:
+Contoh pola E2E aktual dari `apps/web/e2e/storefront.spec.ts`:
 
 ```ts
 test("beranda menampilkan produk", async ({ page }) => {
@@ -131,7 +127,7 @@ test("beranda menampilkan produk", async ({ page }) => {
 });
 ```
 
-Belum ada file Playwright di repository untuk dijadikan contoh; setelah E2E ditambahkan, perbarui bagian ini dengan pola dan lokasi aktualnya.
+Gunakan interaksi halaman dan assertion yang terlihat pengguna; skenario yang tersedia berada di `apps/web/e2e/*.spec.ts`.
 
 ## Kontrak Error API
 
