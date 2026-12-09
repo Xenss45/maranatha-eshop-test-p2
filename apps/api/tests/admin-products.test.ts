@@ -117,25 +117,45 @@ describe("admin products CRUD", () => {
     ).json()) as { id: number };
     const id = created.id;
 
-    const res = await app.request(`/api/admin/products/${id}`, {
+    const updated = await app.request(`/api/admin/products/${id}`, {
       method: "PATCH",
       headers: { "content-type": "application/json", cookie },
-      body: JSON.stringify({ price: 88000, stock: 3, isActive: false }),
+      body: JSON.stringify({ name: "Produk Hasil Update", price: 88000, stock: 3 }),
     });
-    expect(res.status).toBe(200);
+    expect(updated.status).toBe(200);
     const [[row]] = await pool.query<[{ price: number; stock: number; is_active: number }[]]>(
       "SELECT price, stock, is_active FROM products WHERE id = ?",
       [id]
     );
     expect(row!.price).toBe(88000);
     expect(row!.stock).toBe(3);
-    expect(row!.is_active).toBe(0);
 
-    // inaktif hilang dari publik tapi masih di admin
     const publicList = (await (await app.request("/api/products")).json()) as {
+      items: { id: number; name: string; price: number; stock: number }[];
+    };
+    expect(publicList.items.find((product) => product.id === id)).toMatchObject({
+      name: "Produk Hasil Update",
+      price: 88000,
+      stock: 3,
+    });
+
+    const archived = await app.request(`/api/admin/products/${id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ isActive: false }),
+    });
+    expect(archived.status).toBe(200);
+    const [[archivedRow]] = await pool.query<[{ is_active: number }[]]>(
+      "SELECT is_active FROM products WHERE id = ?",
+      [id]
+    );
+    expect(archivedRow!.is_active).toBe(0);
+
+    // Produk yang diarsipkan hilang dari publik tapi tetap ada di daftar admin.
+    const archivedPublicList = (await (await app.request("/api/products")).json()) as {
       items: { id: number }[];
     };
-    expect(publicList.items.some((p) => p.id === id)).toBe(false);
+    expect(archivedPublicList.items.some((p) => p.id === id)).toBe(false);
     const adminList = (await (
       await app.request("/api/admin/products", { headers: { cookie } })
     ).json()) as { items: { id: number }[] };

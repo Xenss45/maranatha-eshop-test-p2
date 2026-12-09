@@ -13,11 +13,11 @@ Dokumen ini mencatat cara menjalankan test yang benar-benar tersedia saat ini da
 | `apps/api/tests/unit/env.test.ts` | Pemetaan env, nilai default opsional, dan env wajib yang hilang | Unit | Tidak ada |
 | `apps/api/tests/unit/shared-schema.test.ts` | Validasi order dan penghapusan field harga dari input klien | Unit | Tidak ada |
 | `apps/api/tests/admin-auth.test.ts` | Login/logout admin, cookie, dan proteksi endpoint | Integration | MySQL tes |
-| `apps/api/tests/admin-orders.test.ts` | Approve/cancel pesanan, stok, status, dan akses admin | Integration | MySQL tes |
-| `apps/api/tests/admin-products.test.ts` | CRUD produk admin dan presigned upload | Integration | MySQL tes; MinIO tidak diperlukan untuk membuat URL presigned |
+| `apps/api/tests/admin-orders.test.ts` | Approve/cancel pesanan, stok, status, akses admin, dan tanggal ISO | Integration | MySQL tes |
+| `apps/api/tests/admin-products.test.ts` | CRUD, perubahan produk di daftar publik, arsip, dan presigned upload | Integration | MySQL tes; MinIO tidak diperlukan untuk membuat URL presigned |
 | `apps/api/tests/db.test.ts` | Skema, seed, keunikan kode pesanan, dan akun demo | Integration | MySQL tes |
 | `apps/api/tests/member-auth.test.ts` | Register, login, profil, dan logout anggota | Integration | MySQL tes |
-| `apps/api/tests/orders.test.ts` | Pembuatan, lookup, validasi, total, dan stok pesanan | Integration | MySQL tes |
+| `apps/api/tests/orders.test.ts` | Pembuatan/lookup, relasi anggota/guest, retry kode, batas qty, validasi, total, stok, dan tanggal ISO | Integration | MySQL tes |
 | `apps/api/tests/products.test.ts` | Daftar/detail produk dan health endpoint | Integration | MySQL tes |
 | `apps/api/tests/setup.ts` | Setup DB, fixture seed, reset data, dan teardown | Helper, bukan file test | MySQL tes |
 
