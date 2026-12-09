@@ -6,6 +6,12 @@ Dokumen ini mencatat cara menjalankan test yang benar-benar tersedia saat ini da
 
 | File | Cakupan | Jenis | Kebutuhan |
 |---|---|---|---|
+| `apps/api/tests/unit/order-code.test.ts` | Format dan alfabet kode pesanan dari banyak sampel | Unit | Tidak ada |
+| `apps/api/tests/unit/auth.test.ts` | Stabilitas token admin dan perbandingan password | Unit | Tidak ada |
+| `apps/api/tests/unit/member-session.test.ts` | Token anggota dan pembacaan cookie valid/tidak valid | Unit | Tidak ada |
+| `apps/api/tests/unit/s3.test.ts` | Whitelist content type dan bentuk key presigned upload | Unit | Tidak ada; presigning dilakukan lokal tanpa MinIO |
+| `apps/api/tests/unit/env.test.ts` | Pemetaan env, nilai default opsional, dan env wajib yang hilang | Unit | Tidak ada |
+| `apps/api/tests/unit/shared-schema.test.ts` | Validasi order dan penghapusan field harga dari input klien | Unit | Tidak ada |
 | `apps/api/tests/admin-auth.test.ts` | Login/logout admin, cookie, dan proteksi endpoint | Integration | MySQL tes |
 | `apps/api/tests/admin-orders.test.ts` | Approve/cancel pesanan, stok, status, dan akses admin | Integration | MySQL tes |
 | `apps/api/tests/admin-products.test.ts` | CRUD produk admin dan presigned upload | Integration | MySQL tes; MinIO tidak diperlukan untuk membuat URL presigned |
@@ -15,11 +21,10 @@ Dokumen ini mencatat cara menjalankan test yang benar-benar tersedia saat ini da
 | `apps/api/tests/products.test.ts` | Daftar/detail produk dan health endpoint | Integration | MySQL tes |
 | `apps/api/tests/setup.ts` | Setup DB, fixture seed, reset data, dan teardown | Helper, bukan file test | MySQL tes |
 
-Saat panduan ini ditulis, ada 7 file `*.test.ts` di `apps/api/tests/`. `TASK_FOR_YOU.md` menyebut 8 file/~42 test, sehingga jumlah dalam tugas tersebut mungkin belum sinkron dengan isi repository.
+Saat ini ada 6 unit test di `apps/api/tests/unit/` dan 7 file integration test di `apps/api/tests/`. `TASK_FOR_YOU.md` menyebut 8 file/~42 test integration, sehingga jumlah dalam tugas tersebut mungkin belum sinkron dengan isi repository.
 
 Belum tersedia:
 
-- Unit test di `apps/api/tests/unit/`.
 - Test browser/component/E2E di `apps/web/`.
 - Workflow CI GitHub Actions.
 
@@ -51,7 +56,7 @@ bun test tests/orders.test.ts
 
 Database tes akan dimigrasikan dan di-seed oleh `tests/setup.ts`. Sebagian test menghapus dan membuat ulang data seed, jadi **jangan arahkan test ke database pengembangan atau data yang ingin dipertahankan**.
 
-Setelah unit test dibuat pada tugas 1a, jalankan tanpa MySQL:
+Jalankan unit test tanpa MySQL dari direktori API:
 
 ```powershell
 Set-Location apps/api
@@ -92,7 +97,7 @@ Untuk menjalankan aplikasi (bukan test API), backend memerlukan variabel environ
 
 ## Pola Menulis Test API
 
-Ikuti pola integration test yang ada, terutama `apps/api/tests/admin-auth.test.ts`:
+Unit test memakai input fixture langsung dan tidak perlu memanggil `setupTestDb`, membuat koneksi, atau menjalankan server. Integration test mengikuti pola yang ada, terutama `apps/api/tests/admin-auth.test.ts`:
 
 1. Import `setupTestDb`, `getTestPool`, dan `teardownTestDb` dari `tests/setup.ts`.
 2. Di `beforeAll`, panggil `setupTestDb()` lalu ambil pool dengan `getTestPool()`. Tutup pool di `afterAll`.
